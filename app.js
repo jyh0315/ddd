@@ -50,7 +50,7 @@ const phasesOf = r => C.phases.filter(p => !(p.key === 'reset' && r >= C.rounds)
 const PH = () => phasesOf(S.round)[S.idx];
 const leftMs = () => S.paused ? S.left : S.endAt - Date.now();
 
-Sound.registerFiles(window.BGM_FILES);
+if (C.sound !== false) Sound.registerFiles(window.BGM_FILES);
 $('#bgsvg').innerHTML = window.CORRIDOR_SVG || '';
 
 // ---------------------------------------------------------------- 사진 서버 (진행서버 프로그램으로 열었을 때만)
@@ -123,7 +123,7 @@ if (OPEN && C.autoStart) {
   ['pointerdown', 'keydown', 'touchstart'].forEach(ev => document.addEventListener(ev, kick, { once: true, capture: true }));
 } else standby();
 
-function startAudio() { Sound.init(); window._ctxStarted = true; }
+function startAudio() { if (C.sound === false) return; Sound.init(); window._ctxStarted = true; }
 
 // ---------------------------------------------------------------- 오프닝
 let openingRun = 0;
