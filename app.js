@@ -7,6 +7,7 @@ let FILM = null;   // 결말 재연 영상 재생 중
 const OPEN = C.mode === 'open';   // 상시 오픈 모드
 const OP = { i: 0, t: null, run: 0, arm: 0 };
 document.body.classList.toggle('mode-open', OPEN);
+document.body.classList.toggle('no-reveal', !C.allowReveal);
 const inEnding = () => S.screen === 'open' || (S.screen === 'stage' && PH().key === 'ending');
 
 // ---------------------------------------------------------------- 내용
@@ -23,7 +24,7 @@ const PEOPLE = [
   { n: '김득진', a: 62, r: '진 병원 원장', img: 'img/deukjin.jpg' },
   { n: '김가원', a: 30, r: '마취통증의학과 전문의, 원장의 막내딸', img: 'img/gawon.jpg' },
 ];
-const CULPRIT = 3;
+const CULPRIT = 0;   // 웹 공개본
 const PUBLIC_TL = [
   ['오후 6:00', '담당 구역 점검 시작, CCTV 꺼짐. 최혜민은 13층 간호사실, 김가원은 14층 마취과, 김득진은 14층 원장실'],
   ['오후 6:30', '최혜민, 13층 휴게실에 잠깐 들름'],
@@ -33,14 +34,7 @@ const PUBLIC_TL = [
   ['오후 7:04', '김득진, 최혜민의 전화를 받고 격리병실 도착'],
   ['오후 7:06', '김가원, 웅성거리는 소리를 듣고 격리병실 도착'],
 ];
-const TRUTH_TL = [
-  ['6:20', '격리병실 앞에서 아버지 김득진과 이찬호의 밀회를 엿들었다. 이찬호는 JD제약을 버리자고 했고, 원장은 반대하지 않았다.'],
-  ['6:27', '마취과에서 라텍스 장갑과 흡입 마취제 할로세인을 챙겼다.'],
-  ['6:29', '원장실에서 원장의 유성고등학교 동문회 손수건을 집어 들었다.'],
-  ['6:32', '격리병실. 통화를 마친 이찬호의 눈을 가리고, 할로세인을 적신 손수건으로 입과 코를 막았다.'],
-  ['6:39', '이찬호 사망. 마취과로 돌아갔다.'],
-  ['7:04', '원장이 비운 원장실에 손수건을 되돌려 놓았다. 원장에게 죄를 씌우기 위해.'],
-];
+const TRUTH_TL = [];   // 웹 공개본에서는 정답을 뺐습니다
 const RESET_LIST = [
   '32 사망 보고서를 파쇄기에 다시 반쯤 끼우기', '5 봉투 비워서 격리병실 제자리', '3 모형폰 화면 확인',
   '크롬북 Ctrl+Shift+R, 검은 화면으로', '17 스케줄러, 55 동의서 원위치', '33 손수건 원장실 서랍에',
@@ -121,7 +115,13 @@ if (OPEN && saved && saved.screen === 'open') {
   };
 }
 if (saved && saved.round) { S.round = saved.screen === 'finale' ? 1 : saved.round; }
-standby();
+if (OPEN && C.autoStart) {
+  // 오프닝 없이 바로 안내 화면. 브라우저는 클릭 전에는 소리를 막으므로 첫 클릭/키 입력 때 음악을 켠다
+  S.revealed = C.allowReveal && saved && saved.screen === 'open' ? !!saved.revealed : false;
+  setTimeout(enterOpen, 0);   // 아래쪽 함수들이 다 준비된 뒤에
+  const kick = () => { if (window._ctxStarted) return; startAudio(); if (S.screen === 'open') Sound.setMood(S.revealed ? 'ending' : 'investigate'); };
+  ['pointerdown', 'keydown', 'touchstart'].forEach(ev => document.addEventListener(ev, kick, { once: true, capture: true }));
+} else standby();
 
 function startAudio() { Sound.init(); window._ctxStarted = true; }
 
@@ -240,6 +240,7 @@ function showSlide(i, user, now) {
 setInterval(() => { if (S.screen === 'open') $('#op-clock').textContent = new Date().toTimeString().slice(0, 5); }, 1000);
 // 실수로 정답이 나가지 않도록 R을 두 번 눌러야 공개
 function armReveal() {
+  if (!C.allowReveal) return;
   if (RV) return reveal();
   if (Date.now() - OP.arm < 2500) { OP.arm = 0; return reveal(); }
   OP.arm = Date.now(); toast('R을 한 번 더 누르면 범인이 공개됩니다', true);
@@ -584,8 +585,8 @@ dock.addEventListener('click', e => {
   const a = e.target.closest('button'); if (!a) return;
   ({ prev: back, next: () => S.screen === 'stage' ? advance() : S.screen === 'standby' ? opening() : skipOpening(), pause, minus: () => addMin(-1), plus: () => addMin(1),
      mute: () => { Sound.toggleMute(); volText(); },
-     reveal: () => { if (S.screen !== 'open') return; if (RV || confirm('범인을 공개할까요? 화면에 정답이 나옵니다.')) reveal(); },
-     film: () => { if (S.screen !== 'open') return; S.revealed || confirm('아직 범인을 공개하지 않았습니다. 영상을 틀면 정답이 나옵니다. 틀까요?') ? playFilm() : 0; },
+     reveal: () => { if (S.screen !== 'open' || !C.allowReveal) return; if (RV || confirm('범인을 공개할까요? 화면에 정답이 나옵니다.')) reveal(); },
+     film: () => { if (S.screen !== 'open' || !C.allowReveal) return; S.revealed || confirm('아직 범인을 공개하지 않았습니다. 영상을 틀면 정답이 나옵니다. 틀까요?') ? playFilm() : 0; },
      opening: () => { if (S.screen === 'open' && !RV) opening(); },
      standby: () => { if (confirm('대기 화면으로 갈까요? 지금 회차의 타이머는 멈춥니다.')) { openingRun++; standby(); } } })[a.dataset.act]();
   a.blur();
@@ -622,7 +623,7 @@ document.addEventListener('keydown', e => {
     if (k === 'r' || k === 'R' || k === 'ㄱ') return armReveal();
     if (RV) return;
     if (k === 'ArrowRight' || k === 'ArrowLeft') { if (!S.revealed) showSlide(OP.i + (k === 'ArrowRight' ? 1 : -1), true); return; }
-    if (k === 'v' || k === 'V' || k === 'ㅍ') return S.revealed ? playFilm() : toast('범인을 공개(R)한 뒤에 볼 수 있습니다');
+    if (k === 'v' || k === 'V' || k === 'ㅍ') return !C.allowReveal ? 0 : S.revealed ? playFilm() : toast('범인을 공개(R)한 뒤에 볼 수 있습니다');
     if (k === 'o' || k === 'O' || k === 'ㅐ') return opening();
     return;
   }

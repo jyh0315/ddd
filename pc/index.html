@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JIN-PC</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&family=Noto+Serif+KR:wght@600;900&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<!-- 꺼진 모니터 -->
+<div id="off" class="screen"><div class="off-hint">●</div></div>
+
+<!-- 로그인(사용자 전환) 화면 -->
+<div id="login" class="screen hidden">
+  <div class="login-clock"><div id="lc-time"></div><div id="lc-date"></div></div>
+  <div class="pods" id="pods"></div>
+  <div class="login-foot">JIN MEDICAL CENTER · 업무용 단말기 · 무단 사용 금지</div>
+</div>
+
+<!-- 바탕화면 -->
+<div id="desktop" class="screen hidden">
+  <div id="wall"></div>
+  <div id="icons"></div>
+  <div id="wins"></div>
+  <div id="shelf">
+    <div class="sh-left"><div class="sh-launcher" title="런처">◯</div></div>
+    <div class="sh-apps" id="sh-apps"></div>
+    <div class="sh-right" id="sh-tray">
+      <span class="tray-ico">KO</span>
+      <svg class="tray-ico" width="16" height="14" viewBox="0 0 16 14"><path d="M8 13 L0.5 4 A11 11 0 0 1 15.5 4 Z" fill="currentColor"/></svg>
+      <svg class="tray-ico" width="20" height="11" viewBox="0 0 20 11"><rect x=".5" y=".5" width="17" height="10" rx="2" fill="none" stroke="currentColor"/><rect x="2" y="2" width="9" height="7" rx="1" fill="currentColor"/><rect x="18" y="3.5" width="1.5" height="4" fill="currentColor"/></svg>
+      <span id="sh-clock"></span>
+      <div class="sh-avatar" id="sh-avatar" title="계정"></div>
+    </div>
+  </div>
+  <div id="tray-menu" class="hidden"></div>
+</div>
+
+<script src="data.js"></script>
+<script src="os.js"></script>
+</body>
+</html>

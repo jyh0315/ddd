@@ -295,3 +295,4 @@ body.mode-open .dock .rd, body.mode-open .help .rd, body:not(.mode-open) .dock .
 .op-sub { margin: calc(var(--u) * 1.4) 0 calc(var(--u) * 2); }
 .op-main { overflow: hidden; }
 .qr.op-qr b { word-break: keep-all; }
+body.no-reveal .dock [data-act=reveal], body.no-reveal .dock [data-act=film], body.no-reveal .help .rv { display: none !important; }
